@@ -1,0 +1,89 @@
+repositories:
+  - name: cert-manager
+    url: https://charts.jetstack.io
+
+---
+environments:
+  default:
+    values:
+      - cloudflare:
+          apiToken: "{{ env "CLOUDFLARE_API_TOKEN" }}"
+          apiEmail: "{{ env "CLOUDFLARE_EMAIL" }}"
+
+---
+releases:
+  - name: cert-manager
+    namespace: cert-manager
+    forceNamespace: cert-manager
+    chart: cert-manager/cert-manager
+    version: 1.18.2
+    values:
+      - crds:
+          enabled: true
+        extraArgs:
+          - "--enable-gateway-api"
+          - "--dns01-recursive-nameservers-only"
+          - "--dns01-recursive-nameservers=8.8.8.8:53,1.1.1.1:53"
+        resources:
+          requests:
+            cpu: 10m
+            memory: 64Mi
+        webhook:
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+        cainjector:
+          resources:
+            requests:
+              cpu: 10m
+              memory: 64Mi
+  - name: clusterissuer-letsencrypt
+    chart: git::https://github.com/MinaFoundation/helm-charts.git@raw
+    values:
+      - resources:
+          - apiVersion: cert-manager.io/v1
+            kind: ClusterIssuer
+            metadata:
+              name: letsencrypt-staging
+              annotations:
+                argocd.argoproj.io/sync-wave: "1"
+            spec:
+              acme:
+                server: https://acme-staging-v02.api.letsencrypt.org/directory
+                email: simonas@narbuto.lt
+                privateKeySecretRef:
+                  name: letsencrypt-staging
+                solvers:
+                  - dns01:
+                      cloudflare:
+                        apiTokenSecretRef:
+                          name: cloudflare-api-token
+                          key: api-token
+          - apiVersion: cert-manager.io/v1
+            kind: ClusterIssuer
+            metadata:
+              name: letsencrypt-prod
+              annotations:
+                argocd.argoproj.io/sync-wave: "1"
+            spec:
+              acme:
+                server: https://acme-v02.api.letsencrypt.org/directory
+                email: simonas@narbuto.lt
+                privateKeySecretRef:
+                  name: letsencrypt-prod
+                solvers:
+                  - dns01:
+                      cloudflare:
+                        apiTokenSecretRef:
+                          name: cloudflare-api-token
+                          key: api-token
+          - apiVersion: v1
+            kind: Secret
+            metadata:
+              name: cloudflare-api-token
+              namespace: cert-manager
+            type: Opaque
+            data:
+              api-token: {{ .Values.cloudflare.apiToken }}
+              email: {{ .Values.cloudflare.apiEmail }}
