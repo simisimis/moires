@@ -8,7 +8,7 @@ spec:
   generators:
     - git:
         repoURL: https://github.com/simisimis/moires.git
-        revision: HEAD
+        revision: main
         directories:
           - path: infrastructure/networking/*
           #- path: infrastructure/storage/*
@@ -24,7 +24,7 @@ spec:
         plugin:
           name: helmfile
         repoURL: https://github.com/simisimis/moires.git
-        targetRevision: HEAD
+        targetRevision: main
         path: '{{path}}'
       destination:
         server: https://kubernetes.default.svc
