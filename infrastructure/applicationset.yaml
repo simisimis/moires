@@ -2,36 +2,43 @@ apiVersion: argoproj.io/v1alpha1
 kind: ApplicationSet
 metadata:
   name: infrastructure-components
-  namespace: argo-cd
+  annotations:
+    argocd.argoproj.io/sync-wave: "-2"
 spec:
-  syncPolicy:
-    preserveResourcesOnDeletion: true
   generators:
-    - list:
-        elements:
-          #- application: gateway
-          - application: cert-manager
-          #- application: cloudflared
+    - git:
+        repoURL: https://github.com/simisimis/moires.git
+        revision: main
+        directories:
+          - path: infrastructure/*
+          #- path: infrastructure/storage/*
+          #- path: infrastructure/controllers/*
   template:
     metadata:
-      name: "{{application}}"
+      name: '{{path.basename}}'
       labels:
         type: infrastructure
     spec:
       project: default
-      destination:
-        server: https://kubernetes.default.svc
-        namespace: "{{application}}"
       source:
-        path: infrastructure/{{application}}
-        repoURL: https://github.com/simisimis/moires.git
-        targetRevision: main
         plugin:
           name: helmfile
+        repoURL: https://github.com/simisimis/moires.git
+        targetRevision: main
+        path: '{{path}}'
+      destination:
+        server: https://kubernetes.default.svc
+        namespace: '{{path.basename}}'
       syncPolicy:
         automated:
           prune: true
           selfHeal: true
+        retry:
+          limit: 5
+          backoff:
+            duration: 5s
+            factor: 2
+            maxDuration: 3m
         syncOptions:
           - CreateNamespace=true
           - ServerSideApply=true

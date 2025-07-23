@@ -1,0 +1,37 @@
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: infrastructure-components
+  namespace: argo-cd
+spec:
+  syncPolicy:
+    preserveResourcesOnDeletion: true
+  generators:
+    - list:
+        elements:
+          #- application: gateway
+          - application: cert-manager
+          #- application: cloudflared
+  template:
+    metadata:
+      name: "{{application}}"
+      labels:
+        type: infrastructure
+    spec:
+      project: default
+      destination:
+        server: https://kubernetes.default.svc
+        namespace: "{{application}}"
+      source:
+        path: infrastructure/{{application}}
+        repoURL: https://github.com/simisimis/moires.git
+        targetRevision: main
+        plugin:
+          name: helmfile
+      syncPolicy:
+        automated:
+          prune: true
+          selfHeal: true
+        syncOptions:
+          - CreateNamespace=true
+          - ServerSideApply=true
