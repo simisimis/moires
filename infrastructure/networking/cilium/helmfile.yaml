@@ -21,7 +21,7 @@ releases:
           # https://docs.cilium.io/en/stable/network/kubernetes/kubeproxy-free/#maglev-consistent-hashing
           algorithm: maglev
 
-        k8sServiceHost: 100.115.85.200
+        k8sServiceHost: 192.168.1.200
         k8sServicePort: 6443
 
         # cgroup:
@@ -81,7 +81,6 @@ releases:
           loadbalancerMode: shared
   - name: cilium-resources
     chart: git::https://github.com/MinaFoundation/helm-charts.git@raw
-    namespace: kube-system
     values:
       - resources:
           - apiVersion: cilium.io/v2alpha1
