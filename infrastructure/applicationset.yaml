@@ -5,6 +5,7 @@ metadata:
   annotations:
     argocd.argoproj.io/sync-wave: "-2"
 spec:
+  goTemplate: true
   generators:
     - git:
         repoURL: https://github.com/simisimis/moires.git
@@ -15,7 +16,7 @@ spec:
           #- path: infrastructure/controllers/*
   template:
     metadata:
-      name: '{{path.basename}}'
+      name: '{{.path.basename}}'
       labels:
         type: infrastructure
     spec:
@@ -25,10 +26,10 @@ spec:
           name: helmfile
         repoURL: https://github.com/simisimis/moires.git
         targetRevision: main
-        path: '{{path}}'
+        path: '{{.path.path}}'
       destination:
         server: https://kubernetes.default.svc
-        namespace: '{{path.basename}}'
+        namespace: '{{ if eq .path.basename "cilium" }}kube-system{{ else }}{{ .path.basename }}{{ end }}'
       syncPolicy:
         retry:
           limit: 5
