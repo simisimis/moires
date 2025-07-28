@@ -76,7 +76,7 @@ releases:
             rollOutPods: true
 
         ingressController:
-          enabled: true
+          enabled: false
           default: true
           loadbalancerMode: shared
   - name: cilium-resources
