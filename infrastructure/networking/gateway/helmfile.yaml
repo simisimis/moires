@@ -32,9 +32,8 @@ releases:
                   hostname: "*.narbutas.it"
                   tls:
                     certificateRefs:
-                      - name: letsencrypt-prod
+                      - name: cert-narbutas
                         kind: Secret
-                        group: cert-manager.io
                   allowedRoutes:
                     namespaces:
                       from: All
