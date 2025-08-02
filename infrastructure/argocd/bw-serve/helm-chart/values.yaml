@@ -1,0 +1,48 @@
+# Default values for bw-serve.
+# This is a YAML-formatted file.
+# Declare variables to be passed into your templates.
+bwSecret:
+  create: false
+  name: bwserve-credentials
+  email: ""
+  password: ""
+  clientId: ""
+  clientSecret: ""
+
+replicaCount: 1
+
+image:
+  repository: simisimis/bw-serve
+  # This sets the pull policy for images.
+  pullPolicy: IfNotPresent
+  # Overrides the image tag whose default is the chart appVersion.
+  tag: "v0.1.0"
+
+# This is to override the chart name.
+nameOverride: ""
+fullnameOverride: ""
+
+podAnnotations: {}
+podLabels:
+  app: bw-serve
+
+service:
+  type: ClusterIP
+  port: 8087
+
+resources: {}
+  # limits:
+  #   cpu: 100m
+  #   memory: 128Mi
+  # requests:
+  #   cpu: 100m
+  #   memory: 128Mi
+
+livenessProbe:
+  httpGet:
+    path: /status
+    port: http
+readinessProbe:
+  httpGet:
+    path: /status
+    port: http
