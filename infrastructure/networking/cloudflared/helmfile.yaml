@@ -1,0 +1,138 @@
+---
+releases:
+  - name: cloudflared-narbutas
+    chart: git::https://github.com/MinaFoundation/helm-charts.git@raw
+    values:
+      - resources:
+          - apiVersion: v1
+            kind: ConfigMap
+            metadata:
+              name: config
+            data:
+              config.yaml: |-
+                tunnel: narbutas
+                credentials-file: /etc/cloudflared/credentials/credentials.json
+                metrics: 0.0.0.0:2000
+                no-autoupdate: true
+                # Enhanced logging configuration
+                loglevel: debug # Increased log level for more details
+                transport-loglevel: debug
+                ingress:
+                  - hostname: "*.narbutas.it"
+                    service: https://cilium-gateway-gateway-internal.gateway.svc.cluster.local:443
+                    originRequest:
+                      #noTLSVerify: true
+                      originServerName: "*.narbutas.it"
+                      logHeaders: true
+                      headers:
+                        - name: CF-Connecting-IP
+                        - name: X-Real-IP
+                        - name: CF-IPCountry
+                        - name: CF-Ray
+                        - name: CF-Visitor
+                        - name: CF-Device-Type
+                        - name: CF-IPCITY
+                        - name: CF-IPCONTINENT
+                        - name: CF-IPLATITUDE
+                        - name: CF-IPLONGITUDE
+                        - name: CF-IPREGION
+                        - name: X-Forwarded-For
+                        - name: Accept-Language
+                        - name: User-Agent
+                        - name: True-Client-IP
+                        - name: CF-IPCountry
+                        - name: CF-RAY
+                        - name: CF-Worker
+                        - name: CF-Client-Bot
+                        - name: CF-Bot-Score
+                        - name: CF-Challenge
+                        - name: CF-Bot-Management-Tag
+                  - hostname: narbutas.it
+                    service: https://cilium-gateway-gateway-internal.gateway.svc.cluster.local:443
+                    originRequest:
+                      #noTLSVerify: true
+                      originServerName: narbutas.it
+                      logHeaders: true
+                      headers:
+                        - name: CF-Connecting-IP
+                        - name: X-Real-IP
+                        - name: CF-IPCountry
+                        - name: CF-Ray
+                        - name: CF-Visitor
+                        - name: CF-Device-Type
+                        - name: CF-IPCITY
+                        - name: CF-IPCONTINENT
+                        - name: CF-IPLATITUDE
+                        - name: CF-IPLONGITUDE
+                        - name: CF-IPREGION
+                        - name: X-Forwarded-For
+                        - name: Accept-Language
+                        - name: User-Agent
+                  - service: http_status:404
+
+          - apiVersion: v1
+            kind: Namespace
+            metadata:
+              name: cloudflared
+          - apiVersion: apps/v1
+            kind: Deployment
+            metadata:
+              labels:
+                app: cloudflared
+              name: cloudflared
+              namespace: cloudflared
+              annotations:
+                argocd.argoproj.io/sync-wave: "-1"
+            spec:
+              selector:
+                matchLabels:
+                  app: cloudflared
+              template:
+                metadata:
+                  labels:
+                    app: cloudflared
+                spec:
+                  containers:
+                    - name: cloudflared
+                      image: cloudflare/cloudflared:2025.7.0
+                      imagePullPolicy: IfNotPresent
+                      args:
+                        - tunnel
+                        - --config
+                        - /etc/cloudflared/config/config.yaml
+                        - run
+                      livenessProbe:
+                        httpGet:
+                          path: /ready
+                          port: 2000
+                        initialDelaySeconds: 60
+                        failureThreshold: 5
+                        periodSeconds: 10
+                      resources:
+                        requests:
+                          cpu: 100m
+                          memory: 64Mi
+                        limits:
+                          memory: 512Mi
+                      volumeMounts:
+                        - name: config
+                          mountPath: /etc/cloudflared/config/config.yaml
+                          subPath: config.yaml
+                        - name: credentials
+                          mountPath: /etc/cloudflared/credentials
+                          readOnly: true
+                  restartPolicy: Always
+                  volumes:
+                    - name: config
+                      configMap:
+                        name: config
+                    - name: credentials
+                      secret:
+                        secretName: tunnel-credentials
+          - apiVersion: v1
+            kind: Secret
+            metadata:
+              name: tunnel-creds
+              namespace: cloudflared
+            data:
+              credentials.json: {{ fetchSecretValue "ref+bw://cloudflare-tunnel-credentials/password" | b64enc | quote }}
