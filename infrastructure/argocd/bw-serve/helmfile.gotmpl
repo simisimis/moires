@@ -1,0 +1,19 @@
+---
+releases:
+  - name: bwserve
+    namespace: argo-cd
+    chart: git::https://github.com/simisimis/moires.git@infrastructure/argocd/bw-serve/helm-chart?ref=main
+    values:
+      - fullnameOverride: bw-serve
+        bwSecret:
+          create: true
+          name: bwserve-credentials
+          email: {{ fetchSecretValue "ref+bw://bw-credentials/username" }}
+          password: {{ fetchSecretValue "ref+bw://bw-credentials/password" }}
+          clientId: {{ fetchSecretValue "ref+bw://bw-token/username" }}
+          clientSecret: {{ fetchSecretValue "ref+bw://bw-token/password" }}
+  - name: bw-serce-resources
+    chart: git::https://github.com/MinaFoundation/helm-charts.git@raw
+    values:
+      - resources:
+          - {{ readFile "cnp.yaml" | fromYaml | toYaml | nindent 12 }}

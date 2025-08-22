@@ -12,7 +12,7 @@ spec:
         revision: main
         directories:
           - path: infrastructure/networking/*
-          #- path: infrastructure/storage/*
+          - path: infrastructure/storage/*
           #- path: infrastructure/controllers/*
   template:
     metadata:

@@ -30,13 +30,13 @@ service:
   type: ClusterIP
   port: 8087
 
-resources: {}
-  # limits:
-  #   cpu: 100m
-  #   memory: 128Mi
-  # requests:
-  #   cpu: 100m
-  #   memory: 128Mi
+resources:
+  limits:
+    cpu: 500m
+    memory: 396Mi
+  requests:
+    cpu: 100m
+    memory: 256Mi
 
 livenessProbe:
   httpGet:
