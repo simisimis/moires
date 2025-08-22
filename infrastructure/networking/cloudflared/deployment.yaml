@@ -52,4 +52,4 @@ spec:
             name: config
         - name: credentials
           secret:
-            secretName: tunnel-credentials
+            secretName: tunnel-creds
