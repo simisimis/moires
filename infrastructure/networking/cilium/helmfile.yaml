@@ -113,8 +113,10 @@ releases:
             spec:
               parentRefs:
                 - name: gateway-internal
+                  kind: Gateway
                   namespace: gateway
                   sectionName: https
+                  group: gateway.networking.k8s.io
               hostnames:
               - "hubble.narbutas.it"
               rules:
@@ -124,4 +126,7 @@ releases:
                     value: /
                 backendRefs:
                 - name: hubble-ui
+                  group: ''
+                  kind: Service
                   port: 80
+                  weight: 1
