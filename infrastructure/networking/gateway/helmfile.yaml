@@ -33,6 +33,7 @@ releases:
                   tls:
                     certificateRefs:
                       - name: cert-narbutas
+                        group: ''
                         kind: Secret
                   allowedRoutes:
                     namespaces:
