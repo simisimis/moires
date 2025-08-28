@@ -13,7 +13,7 @@ spec:
         directories:
           - path: infrastructure/networking/*
           - path: infrastructure/storage/*
-          #- path: infrastructure/controllers/*
+          - path: infrastructure/controllers/*
   template:
     metadata:
       name: '{{.path.basename}}'

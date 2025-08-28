@@ -1,0 +1,91 @@
+repositories:
+  - name: argoproj
+    url: https://argoproj.github.io/argo-helm
+
+---
+environments:
+  default:
+    values:
+      - github:
+          accessToken: {{ fetchSecretValue "ref+bw://github-pat/password" }}
+
+---
+releases:
+  - name: argo-cd
+    namespace: argo-cd
+    chart: argoproj/argo-cd
+    version: 8.2.0
+    values: #https://github.com/argoproj/argo-helm/blob/main/charts/argo-cd/values.yaml
+      - namespaceOverride: argo-cd
+        server:
+          resources:
+            requests:
+              cpu: 500m
+              memory: 2Gi
+        controller:
+          resources:
+            requests:
+              cpu: 500m
+              memory: 2Gi
+        repoServer:
+          resources:
+            requests:
+              cpu: 500m
+              memory: 2Gi
+          volumes:
+            - emptyDir: {}
+              name: helmfile-cmp-tmp
+          extraArgs:
+            - --parallelismlimit=10
+          extraContainers:
+            - name: helmfile-plugin
+              image: travisghansen/argo-cd-helmfile:latest
+              command: [/var/run/argocd/argocd-cmp-server]
+              securityContext:
+                runAsNonRoot: true
+                runAsUser: 999
+              volumeMounts:
+                - mountPath: /var/run/argocd
+                  name: var-files
+                - mountPath: /home/argocd/cmp-server/plugins
+                  name: plugins
+                - mountPath: /tmp
+                  name: helmfile-cmp-tmp
+              env:
+                - name: HELMFILE_CACHE_CLEANUP
+                  value: "true"
+                - name: BW_API_ADDR
+                  value: "http://bw-serve.argo-cd.svc.cluster.local:8087"
+        configs:
+          params:
+            server.insecure: true
+          cm:
+            url: "https://argo-cd.narbutas.it"
+          credentialTemplates:
+            https-creds:
+              url: https://github.com/simisimis
+              password: {{ .Values.github.accessToken }}
+        dex:
+          enabled: false
+        notifications:
+          enabled: false
+  - name: argo-cd-apps
+    namespace: argo-cd
+    chart: "git::https://git:{{ .Values.github.accessToken }}@github.com/MinaFoundation/helm-charts.git@raw?ref=main"
+    values:
+      - resources:
+          - {{ readFile "./httproute.yaml" | fromYaml | toYaml | nindent 12 }}
+          - {{ readFile "./argocd-apps.yaml" | fromYaml | toYaml | nindent 12 }}
+          - {{ readFile "./bw-serve/cnp.yaml" | fromYaml | toYaml | nindent 12 }}
+  - name: bw-serve
+    namespace: argo-cd
+    chart: git::https://git:{{ .Values.github.accessToken }}@github.com/simisimis/moires.git@infrastructure/controllers/argocd/bw-serve/helm-chart?ref=main
+    values:
+      - fullnameOverride: bw-serve
+        bwSecret:
+          create: true
+          name: bwserve-credentials
+          email: {{ fetchSecretValue "ref+bw://bw-credentials/username" }}
+          password: {{ fetchSecretValue "ref+bw://bw-credentials/password" }}
+          clientId: {{ fetchSecretValue "ref+bw://bw-token/username" }}
+          clientSecret: {{ fetchSecretValue "ref+bw://bw-token/password" }}
