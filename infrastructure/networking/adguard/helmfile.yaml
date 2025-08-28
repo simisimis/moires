@@ -1,0 +1,61 @@
+repositories:
+  - name: rm3l
+    url: https://helm-charts.rm3l.org
+---
+releases:
+  - name: adguard
+    namespace: adguard
+    forceNamespace: adguard
+    chart: rm3l/adguard-home
+    version: 0.20.1
+    values:
+      - backup:
+          aws:
+            enabled: false
+        services:
+          https:
+            enabled: false
+          dns:
+            type: LoadBalancer
+            loadBalancerIP: 192.168.1.222
+        bootstrapConfig:
+          dns:
+            bootstrap_dns:
+              - "1.1.1.1"
+              - "1.0.0.1"
+            upstream_dns:
+              - "https://1.1.1.1/dns-query"
+              - "https://1.0.0.1/dns-query"
+            # rewrites:
+            #   - domain: hubble.narbutas.it
+            #     answer: 192.168.1.221
+  - name: adguard-web
+    chart: git::https://github.com/MinaFoundation/helm-charts.git@raw
+    values:
+      - resources:
+          - apiVersion: gateway.networking.k8s.io/v1
+            kind: HTTPRoute
+            metadata:
+              annotations:
+                argocd.argoproj.io/sync-wave: "1"
+              name: adguard-ui
+            spec:
+              parentRefs:
+                - name: gateway-internal
+                  kind: Gateway
+                  namespace: gateway
+                  sectionName: https
+                  group: gateway.networking.k8s.io
+              hostnames:
+              - "adguard.narbutas.it"
+              rules:
+              - matches:
+                - path:
+                    type: PathPrefix
+                    value: /
+                backendRefs:
+                - name: adguard-adguard-home-http
+                  group: ''
+                  kind: Service
+                  port: 80
+                  weight: 1
