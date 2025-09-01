@@ -2,7 +2,7 @@ apiVersion: "cilium.io/v2"
 kind: CiliumNetworkPolicy
 metadata:
   name: bw-serve-allow-argo-repo-server
-  namespace: argo-cd
+  namespace: argocd
 spec:
   endpointSelector:
     matchLabels:
@@ -13,7 +13,7 @@ spec:
         - matchLabels:
             app.kubernetes.io/name: argocd-repo-server
             app.kubernetes.io/component: repo-server
-            k8s:io.kubernetes.pod.namespace: argo-cd
+            k8s:io.kubernetes.pod.namespace: argocd
       toPorts:
         - ports:
             - port: "8087"

@@ -11,13 +11,11 @@ environments:
 
 ---
 releases:
-  - name: argo-cd
-    namespace: argo-cd
+  - name: argocd
     chart: argoproj/argo-cd
     version: 8.2.0
     values: #https://github.com/argoproj/argo-helm/blob/main/charts/argo-cd/values.yaml
-      - namespaceOverride: argo-cd
-        server:
+      - server:
           resources:
             requests:
               cpu: 500m
@@ -55,12 +53,12 @@ releases:
                 - name: HELMFILE_CACHE_CLEANUP
                   value: "true"
                 - name: BW_API_ADDR
-                  value: "http://bw-serve.argo-cd.svc.cluster.local:8087"
+                  value: "http://bw-serve.argocd.svc.cluster.local:8087"
         configs:
           params:
             server.insecure: true
           cm:
-            url: "https://argo-cd.narbutas.it"
+            url: "https://argocd.narbutas.it"
           credentialTemplates:
             https-creds:
               url: https://github.com/simisimis
@@ -69,8 +67,7 @@ releases:
           enabled: false
         notifications:
           enabled: false
-  - name: argo-cd-apps
-    namespace: argo-cd
+  - name: argocd-apps
     chart: "git::https://git:{{ .Values.github.accessToken }}@github.com/MinaFoundation/helm-charts.git@raw?ref=main"
     values:
       - resources:
@@ -78,7 +75,6 @@ releases:
           - {{ readFile "./argocd-apps.yaml" | fromYaml | toYaml | nindent 12 }}
           - {{ readFile "./bw-serve/cnp.yaml" | fromYaml | toYaml | nindent 12 }}
   - name: bw-serve
-    namespace: argo-cd
     chart: git::https://git:{{ .Values.github.accessToken }}@github.com/simisimis/moires.git@infrastructure/controllers/argocd/bw-serve/helm-chart?ref=main
     values:
       - fullnameOverride: bw-serve

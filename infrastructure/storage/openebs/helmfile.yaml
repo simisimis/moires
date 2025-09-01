@@ -46,8 +46,6 @@ releases:
             kind: StorageClass
             metadata:
               name: openebs-zfs-retain
-              annotations:
-                storageclass.kubernetes.io/is-default-class: "true"
             allowVolumeExpansion: true
             parameters:
               fstype: "zfs"
