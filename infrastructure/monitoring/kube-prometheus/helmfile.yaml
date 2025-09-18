@@ -16,6 +16,9 @@ releases:
     version: 77.9.1
     values:
       - nameOverride: kube-prometheus
+        crds:
+          upgradeJob:
+            enabled: true
         prometheusOperator:
           enabled: true
           resources:
