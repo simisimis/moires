@@ -1,0 +1,152 @@
+repositories:
+  - name: metrics-server
+    url: https://kubernetes-sigs.github.io/metrics-server
+  - name: prometheus-community
+    url: https://prometheus-community.github.io/helm-charts
+---
+environments:
+  default:
+    values:
+      - github:
+          accessToken: {{ fetchSecretValue "ref+bw://github-pat/password" }}
+---
+releases:
+  # https://artifacthub.io/packages/helm/metrics-server/metrics-server
+  - name: metrics-server
+    namespace: kube-system
+    forceNamespace: kube-system
+    chart: metrics-server/metrics-server
+    version: 3.13.0
+    values:
+      - args:
+          - --kubelet-insecure-tls
+  - name: kube-prometheus
+    namespace: monitoring
+    forceNamespace: monitoring
+    chart: prometheus-community/kube-prometheus-stack
+    version: 77.9.1
+    values:
+      - nameOverride: kube-prometheus
+        prometheusOperator:
+          enabled: true
+          resources:
+            limits:
+              cpu: 250m
+              memory: 256Mi
+            requests:
+              cpu: 100m
+              memory: 128Mi
+          admissionWebhooks:
+            enabled: false
+          tls:
+            enabled: false
+        grafana:
+          enabled: true
+          adminPassword: {{ fetchSecretValue "ref+bw://grafana/password" | quote }}
+          defaultDashboardsEnabled: true
+          deploymentStrategy:
+            type: Recreate
+
+          persistence:
+            enabled: true
+            storageClassName: openebs-zfs
+            accessModes:
+            - ReadWriteOnce
+            size: 1Gi
+          service:
+            type: ClusterIP
+          resources:
+            limits:
+              cpu: 250m
+              memory: 256Mi
+            requests:
+              cpu: 100m
+              memory: 128Mi
+
+          additionalDataSources:
+          - name: Prometheus
+            type: prometheus
+            url: http://prometheus-operated.monitoring.svc.cluster.local:9090
+          dashboards:
+            default:
+              prometheus-stats:
+                gnetId: 2
+                revision: 2
+                datasource: Prometheus
+              node-exporter:
+                gnetId: 1860
+                revision: 22
+                datasource: Prometheus
+        prometheus:
+          enabled: true
+          service:
+            type: ClusterIP
+          prometheusSpec:
+            retention: 7d
+            scrapeInterval: 30s
+            scrapeTimeout: 10s
+            evaluationInterval: 30s
+            resources:
+              limits:
+                cpu: 500m
+                memory: 1Gi
+              requests:
+                cpu: 200m
+                memory: 512Mi
+            storageSpec:
+              volumeClaimTemplate:
+                spec:
+                  storageClassName: openebs-zfs
+                  accessModes: [ "ReadWriteOnce" ]
+                  resources:
+                    requests:
+                      storage: 10Gi
+        alertmanager:
+          enabled: false
+          alertmanagerSpec:
+            resources:
+              limits:
+                cpu: 100m
+                memory: 128Mi
+              requests:
+                cpu: 50m
+                memory: 64Mi
+            storage:
+              volumeClaimTemplate:
+                spec:
+                  storageClassName: openebs-zfs
+                  accessModes: [ "ReadWriteOnce" ]
+                  resources:
+                    requests:
+                      storage: 512Mi
+        nodeExporter:
+          enabled: true
+          extraArgs:
+          # Explicitly disable nfsd collector that's causing issues
+          - --no-collector.nfsd
+          - --web.timeout=30s
+          # Reduce log verbosity for broken pipe errors  
+          - --log.level=warn
+          resources:
+            limits:
+              cpu: 50m
+              memory: 64Mi
+            requests:
+              cpu: 20m
+              memory: 32Mi
+
+        kubeStateMetrics:
+          enabled: true
+          resources:
+            limits:
+              cpu: 100m
+              memory: 128Mi
+            requests:
+              cpu: 50m
+              memory: 64Mi
+  - name: monitoring-http-routes
+    chart: "git::https://git:{{ .Values.github.accessToken }}@github.com/MinaFoundation/helm-charts.git@raw?ref=main"
+    values:
+      - resources:
+          - {{ readFile "./http-route-prometheus.yaml" | fromYaml | toYaml | nindent 12 }}
+          - {{ readFile "./http-route-grafana.yaml" | fromYaml | toYaml | nindent 12 }}
