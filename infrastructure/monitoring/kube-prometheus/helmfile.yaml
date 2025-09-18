@@ -19,6 +19,8 @@ releases:
         crds:
           upgradeJob:
             enabled: true
+            annotations:
+              argocd.argoproj.io/sync-wave: "-1"
         prometheusOperator:
           enabled: true
           resources:
