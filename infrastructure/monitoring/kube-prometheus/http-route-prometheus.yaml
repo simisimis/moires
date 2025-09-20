@@ -6,6 +6,8 @@ metadata:
 spec:
   parentRefs:
   - name: gateway-internal
+    group: gateway.networking.k8s.io
+    kind: Gateway
     namespace: gateway
     sectionName: https
   hostnames:
@@ -18,3 +20,6 @@ spec:
     backendRefs:
     - name: kube-prometheus-prometheus
       port: 9090
+      group: ''
+      kind: Service
+      weight: 1

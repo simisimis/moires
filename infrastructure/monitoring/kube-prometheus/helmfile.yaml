@@ -9,18 +9,19 @@ environments:
           accessToken: {{ fetchSecretValue "ref+bw://github-pat/password" }}
 ---
 releases:
+  - name: kube-prometheus-crds
+    namespace: monitoring
+    forceNamespace: monitoring
+    chart: prometheus-community/prometheus-operator-crds
   - name: kube-prometheus
+    needs:
+      - kube-prometheus-crds
     namespace: monitoring
     forceNamespace: monitoring
     chart: prometheus-community/kube-prometheus-stack
     version: 77.9.1
     values:
       - nameOverride: kube-prometheus
-        #crds:
-        #  upgradeJob:
-        #    enabled: true
-        #    annotations:
-        #      argocd.argoproj.io/sync-wave: "-1"
         prometheusOperator:
           enabled: true
           resources:
