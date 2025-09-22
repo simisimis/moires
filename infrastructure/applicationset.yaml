@@ -37,7 +37,6 @@ spec:
         path: '{{.path.path}}'
       destination:
         server: https://kubernetes.default.svc
-        namespace: '{{ if eq .path.basename "cilium" }}kube-system{{ else }}{{ .path.basename }}{{ end }}'
         namespace: '{{ if or (eq .path.basename "cilium") (eq .path.basename "metrics-server") }}kube-system{{ else if eq .path.basename "kube-prometheus" }}monitoring{{ else }}{{ .path.basename }}{{ end }}'
       syncPolicy:
         retry:

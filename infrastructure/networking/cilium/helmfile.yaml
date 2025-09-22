@@ -5,7 +5,7 @@ repositories:
 releases:
   - name: cilium
     chart: cilium/cilium
-    version: 1.17.6
+    version: 1.18.2
     namespace: kube-system
     values:
       - kubeProxyReplacement: true
