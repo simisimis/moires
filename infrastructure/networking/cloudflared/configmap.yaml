@@ -11,7 +11,7 @@ data:
     # Enhanced logging configuration
     loglevel: debug # Increased log level for more details
     transport-loglevel: debug
-    mtu: 1500
+    protocol: http2
     ingress:
       - hostname: "*.narbutas.it"
         service: https://cilium-gateway-gateway-internal.gateway.svc.cluster.local:443
