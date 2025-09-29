@@ -7,8 +7,8 @@ environments:
   default:
     values:
       - cloudflare:
-          apiToken: "{{ env "CLOUDFLARE_API_TOKEN" }}"
-          apiEmail: "{{ env "CLOUDFLARE_EMAIL" }}"
+          apiToken: {{ fetchSecretValue "ref+bw://cloudflare-token/password" }}
+          apiEmail: {{ fetchSecretValue "ref+bw://cloudflare-token/username" }}
 
 ---
 releases:
@@ -85,5 +85,5 @@ releases:
               namespace: cert-manager
             type: Opaque
             data:
-              api-token: {{ .Values.cloudflare.apiToken }}
-              email: {{ .Values.cloudflare.apiEmail }}
+              api-token: {{ .Values.cloudflare.apiToken | b64enc | quote }}
+              email: {{ .Values.cloudflare.apiEmail | b64enc | quote }}
