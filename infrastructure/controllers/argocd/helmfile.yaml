@@ -1,6 +1,8 @@
 repositories:
   - name: argoproj
     url: https://argoproj.github.io/argo-helm
+  - name: hashicorp
+    url: https://helm.releases.hashicorp.com
 
 ---
 environments:
@@ -85,3 +87,6 @@ releases:
           password: {{ fetchSecretValue "ref+bw://bw-credentials/password" }}
           clientId: {{ fetchSecretValue "ref+bw://bw-token/username" }}
           clientSecret: {{ fetchSecretValue "ref+bw://bw-token/password" }}
+  - name: vault
+    chart: hashicorp/vault
+    version: 0.31.0
