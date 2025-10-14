@@ -13,4 +13,4 @@ releases:
               name: tunnel-creds
               namespace: cloudflared
             data:
-              credentials.json: {{ fetchSecretValue "ref+bw://cloudflare-tunnel-credentials/password" | b64enc | quote }}
+              credentials.json: {{ fetchSecretValue "ref+vault://kv/moires/cloudflare#tunnel-credentials" | b64enc | quote }}
