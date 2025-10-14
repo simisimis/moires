@@ -90,3 +90,8 @@ releases:
   - name: vault
     chart: hashicorp/vault
     version: 0.31.0
+    values:
+      - server:
+          dataStorage:
+            size: 200Mi
+            storageClass: openebs-zfs-retain
