@@ -54,8 +54,6 @@ releases:
               env:
                 - name: HELMFILE_CACHE_CLEANUP
                   value: "true"
-                - name: BW_API_ADDR
-                  value: "http://bw-serve.argocd.svc.cluster.local:8087"
                 - name: VAULT_ADDR
                   value: http://vault.argocd.svc.cluster.local:8200
                 - name: VAULT_ROLE_ID
@@ -81,18 +79,6 @@ releases:
       - resources:
           - {{ readFile "./httproute.yaml" | fromYaml | toYaml | nindent 12 }}
           - {{ readFile "./argocd-apps.yaml" | fromYaml | toYaml | nindent 12 }}
-          - {{ readFile "./bw-serve/cnp.yaml" | fromYaml | toYaml | nindent 12 }}
-  - name: bw-serve
-    chart: git::https://git:{{ .Values.github.accessToken }}@github.com/simisimis/moires.git@infrastructure/controllers/argocd/bw-serve/helm-chart?ref=main
-    values:
-      - fullnameOverride: bw-serve
-        bwSecret:
-          create: true
-          name: bwserve-credentials
-          email: {{ fetchSecretValue "ref+bw://bw-credentials/username" }}
-          password: {{ fetchSecretValue "ref+bw://bw-credentials/password" }}
-          clientId: {{ fetchSecretValue "ref+bw://bw-token/username" }}
-          clientSecret: {{ fetchSecretValue "ref+bw://bw-token/password" }}
   - name: vault
     chart: hashicorp/vault
     version: 0.31.0
