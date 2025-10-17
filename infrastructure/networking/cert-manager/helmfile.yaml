@@ -7,8 +7,8 @@ environments:
   default:
     values:
       - cloudflare:
-          apiToken: {{ fetchSecretValue "ref+bw://cloudflare-token/password" }}
-          apiEmail: {{ fetchSecretValue "ref+bw://cloudflare-token/username" }}
+          apiToken: {{ fetchSecretValue "ref+vault://kv/moires/cloudflare#token" }}
+          apiEmail: {{ fetchSecretValue "ref+vault://kv/moires/cloudflare#email" }}
 
 ---
 releases:

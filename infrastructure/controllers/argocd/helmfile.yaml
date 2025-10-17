@@ -9,7 +9,7 @@ environments:
   default:
     values:
       - github:
-          accessToken: {{ fetchSecretValue "ref+bw://github-pat/password" }}
+          accessToken: {{ fetchSecretValue "ref+vault://kv/moires/github#pat" }}
 
 ---
 releases:
@@ -56,6 +56,12 @@ releases:
                   value: "true"
                 - name: BW_API_ADDR
                   value: "http://bw-serve.argocd.svc.cluster.local:8087"
+                - name: VAULT_ADDR
+                  value: http://vault.argocd.svc.cluster.local:8200
+                - name: VAULT_ROLE_ID
+                  value: argocd-repo-server
+                - name: VAULT_AUTH_METHOD
+                  value: kubernetes
         configs:
           params:
             server.insecure: true

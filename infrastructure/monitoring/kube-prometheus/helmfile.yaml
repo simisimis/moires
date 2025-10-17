@@ -6,7 +6,7 @@ environments:
   default:
     values:
       - github:
-          accessToken: {{ fetchSecretValue "ref+bw://github-pat/password" }}
+          accessToken: {{ fetchSecretValue "ref+vault://kv/moires/github#pat" }}
 ---
 releases:
   - name: kube-prometheus-crds
@@ -37,7 +37,7 @@ releases:
             enabled: false
         grafana:
           enabled: true
-          adminPassword: {{ fetchSecretValue "ref+bw://grafana/password" | quote }}
+          adminPassword: {{ fetchSecretValue "ref+vault://kv/moires/grafana#password" | quote }}
           defaultDashboardsEnabled: true
           deploymentStrategy:
             type: Recreate
