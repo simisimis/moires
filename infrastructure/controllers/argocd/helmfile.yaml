@@ -101,3 +101,5 @@ releases:
           dataStorage:
             size: 200Mi
             storageClass: openebs-zfs-retain
+        ui:
+          enabled: true
