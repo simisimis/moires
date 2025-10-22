@@ -1,0 +1,31 @@
+repositories:
+  - name: jellyfin
+    url: https://jellyfin.github.io/jellyfin-helm
+
+releases:
+  - name: jellyfin
+    namespace: mediaserver
+    forceNamespace: mediaserver
+    chart: jellyfin/jellyfin
+    values:
+      - nodeSelector:
+          kubernetes.io/hostname: kouti
+        persistence:
+          media:
+            type: hostPath
+            hostPath: "/srv/media"
+        volumes:
+          - name: hwa
+            hostPath:
+              path: /dev/dri
+              type: Directory
+        volumeMounts:
+          - mountPath: /dev/dri
+            name: hwa
+        securityContext:
+          capabilities:
+            add:
+              - "SYS_ADMIN"
+            drop:
+              - "ALL"
+          privileged: false
