@@ -29,3 +29,33 @@ releases:
             drop:
               - "ALL"
           privileged: false
+  - name: jellyfin-web
+    chart: git::https://github.com/MinaFoundation/helm-charts.git@raw
+    values:
+      - resources:
+          - apiVersion: gateway.networking.k8s.io/v1
+            kind: HTTPRoute
+            metadata:
+              annotations:
+                argocd.argoproj.io/sync-wave: "1"
+              name: jellyfin-web
+            spec:
+              parentRefs:
+                - name: gateway-internal
+                  kind: Gateway
+                  namespace: gateway
+                  sectionName: https
+                  group: gateway.networking.k8s.io
+              hostnames:
+              - "media.narbutas.it"
+              rules:
+              - matches:
+                - path:
+                    type: PathPrefix
+                    value: /
+                backendRefs:
+                - name: jellyfin
+                  group: ''
+                  kind: Service
+                  port: 8096
+                  weight: 1
