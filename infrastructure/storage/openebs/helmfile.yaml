@@ -42,6 +42,7 @@ releases:
               shared: "yes"
               poolname: "zroot/openebs"
             provisioner: zfs.csi.openebs.io
+            volumeBindingMode: WaitForFirstConsumer
           - apiVersion: storage.k8s.io/v1
             kind: StorageClass
             metadata:
@@ -53,3 +54,4 @@ releases:
               poolname: "zroot/openebs"
             provisioner: zfs.csi.openebs.io
             reclaimPolicy: Retain
+            volumeBindingMode: WaitForFirstConsumer
