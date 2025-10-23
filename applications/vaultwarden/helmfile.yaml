@@ -10,7 +10,7 @@ releases:
     values:
       - serviceAccount:
           name: vaultwarden
-        domain: vault.narbutas.it
+        domain: {{ fetchSecretValue "ref+vault://kv/moires/vaultwarden#domain" |quote }}
         adminToken:
           value: {{ fetchSecretValue "ref+vault://kv/moires/vaultwarden#admin-token" }}
         storage:
@@ -44,5 +44,5 @@ releases:
                 - name: vaultwarden
                   group: ''
                   kind: Service
-                  port: 8200
+                  port: 80
                   weight: 1
