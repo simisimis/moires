@@ -1,0 +1,49 @@
+
+gluetun:
+  image:
+    # -- The repository of the image
+    repository: docker.io/qmcgaw/gluetun
+    # -- The pullPolicy used when pulling the image
+    pullPolicy: IfNotPresent
+    # -- The tag of the image.
+    tag: "latest"
+
+  provider: nordvpn
+  type: wireguard
+  countries: ""
+  wireguardKey: ""
+
+transmission:
+  puid: 1000
+  pgid: 100
+  username: admin
+  password: ""
+  port: 9091
+  image:
+    # -- The repository of the image
+    repository: lscr.io/linuxserver/transmission
+    # -- The pullPolicy used when pulling the image
+    pullPolicy: IfNotPresent
+    # -- The tag of the image.
+    tag: "latest"
+  volumes:
+    config:
+      - name: transmission-config
+        persistentVolumeClaim:
+          claimName: transmission-config
+    downloads:
+      - name: downloads
+        persistentVolumeClaim:
+          claimName: transmission-downloads
+
+# -- Security context
+securityContext: {}
+
+# -- Node selector labels
+nodeSelector: {}
+
+# -- Tolerations
+tolerations: []
+
+# -- Affinity rules
+affinity: {}

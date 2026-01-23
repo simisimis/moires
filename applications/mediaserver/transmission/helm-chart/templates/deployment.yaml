@@ -1,0 +1,95 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "gluetun-transmission.fullname" . }}
+  labels:
+    {{- include "gluetun-transmission.labels" . | nindent 4 }}
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      {{- include "gluetun-transmission.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      {{- with .Values.podAnnotations }}
+      annotations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      labels:
+        {{- include "gluetun-transmission.labels" . | nindent 8 }}
+        {{- with .Values.podLabels }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+    spec:
+      containers:
+        - name: gluetun
+          image: "{{ .Values.gluetun.image.repository }}:{{ .Values.gluetun.image.tag | default .Chart.AppVersion }}"
+          securityContext:
+            capabilities:
+              add: ["NET_ADMIN"]
+          env:
+            - name: VPN_SERVICE_PROVIDER
+              value: {{ .Values.gluetun.provider }}
+            - name: VPN_TYPE
+              value: {{ .Values.gluetun.type }}
+            - name: SERVER_COUNTRIES
+              value: {{ .Values.gluetun.countries }}
+            - name: FIREWALL_INPUT_PORTS
+              value: {{ .Values.transmission.port | quote }}
+            - name: FIREWALL_OUTBOUND_SUBNETS
+              value: "10.0.0.0/8" 
+            - name: WIREGUARD_PRIVATE_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: gluetun
+                  key: private-key
+          volumeMounts:
+            - name: tun
+              mountPath: /dev/net/tun
+        - name: transmission
+          image: "{{ .Values.transmission.image.repository }}:{{ .Values.transmission.image.tag | default .Chart.AppVersion }}"
+          env:
+            - name: PUID
+              value: {{ .Values.transmission.puid | quote }}
+            - name: PGID
+              value: {{ .Values.transmission.pgid | quote }}
+            - name: TZ
+              value: "Etc/UTC"
+            - name: USER
+              value: {{ .Values.transmission.username | quote }}
+            - name: PASS
+              value: {{ .Values.transmission.password | quote }}
+          ports:
+            - containerPort: {{ .Values.transmission.port }}
+              name: http
+          volumeMounts:
+            - name: transmission-config
+              mountPath: /config
+            - name: downloads
+              mountPath: /downloads
+      volumes:
+        - name: tun
+          hostPath:
+            path: /dev/net/tun
+      {{- with .Values.transmission.volumes.config }}
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.transmission.volumes.downloads }}
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.affinity }}
+      affinity:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.securityContext }}
+      securityContext:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}

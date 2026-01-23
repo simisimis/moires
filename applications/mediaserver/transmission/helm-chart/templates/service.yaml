@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "gluetun-transmission.fullname" . }}
+  labels:
+    {{- include "gluetun-transmission.labels" . | nindent 4 }}
+spec:
+  selector:
+    {{- include "gluetun-transmission.selectorLabels" . | nindent 4 }}
+  ports:
+    - name: http
+      port: {{ .Values.transmission.port }}
+      protocol: TCP
+      targetPort: http
+  type: ClusterIP

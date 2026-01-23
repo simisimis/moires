@@ -1,0 +1,35 @@
+---
+environments:
+  default:
+    values:
+      - wireguardKey: {{ fetchSecretValue "ref+vault://kv/moires/nordvpn#wg" }}
+      - transmissionPassword: {{ fetchSecretValue "ref+vault://kv/moires/mediaserver#transmission-password" }}
+      
+---
+releases:
+  - name: transmission
+    namespace: mediaserver
+    forceNamespace: mediaserver
+    chart: ./helm-chart
+    values:
+      - fullnameOverride: transmission
+        nodeSelector:
+          kubernetes.io/hostname: kouti
+        securityContext:
+          fsGroup: 100
+        gluetun:
+          countries: "Serbia,Switzerland"
+          wireguardKey: {{ .Values.wireguardKey }}
+        transmission:
+          password: {{ .Values.transmissionPassword }}
+          volumes:
+            downloads:
+              - name: downloads
+                hostPath:
+                  path: /srv/media
+                  type: Directory
+  - name: kustomize
+    chart: ./kustomize
+    namespace: mediaserver
+    forceNamespace: mediaserver
+
