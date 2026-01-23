@@ -3,7 +3,7 @@ environments:
   default:
     values:
       - wireguardKey: {{ fetchSecretValue "ref+vault://kv/moires/nordvpn#wg" }}
-      - transmissionPassword: {{ fetchSecretValue "ref+vault://kv/moires/mediaserver#transmission-password" }}
+        transmissionPassword: {{ fetchSecretValue "ref+vault://kv/moires/mediaserver#transmission-password" }}
       
 ---
 releases:
@@ -28,8 +28,8 @@ releases:
                 hostPath:
                   path: /srv/media
                   type: Directory
-  - name: kustomize
-    chart: ./kustomize
+  - name: extras
+    chart: ./extras
     namespace: mediaserver
     forceNamespace: mediaserver
 
