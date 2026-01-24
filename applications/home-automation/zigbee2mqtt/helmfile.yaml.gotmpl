@@ -1,0 +1,58 @@
+repositories:
+  - name: zigbee2mqtt
+    url: https://charts.zigbee2mqtt.io
+
+---
+environments:
+  default:
+    values:
+      - networkKey: {{ fetchSecretValue "ref+vault://kv/moires/home-automation#z2m-network-key" }}
+        mqttTopic: {{ fetchSecretValue "ref+vault://kv/moires/home-automation#mqtt-topic" }}
+        mqttClient: {{ fetchSecretValue "ref+vault://kv/moires/home-automation#mqtt-client" }}
+        mqttPassword: {{ fetchSecretValue "ref+vault://kv/moires/home-automation#mqtt-password" }}
+
+---
+releases:
+  - name: zigbee2mqtt
+    namespace: home-automation
+    forceNamespace: home-automation
+    chart: zigbee2mqtt/zigbee2mqtt
+    values:
+      - fullnameOverride: zigbee2mqtt
+        zigbee2mqtt:
+          advanced:
+            channel: 15
+            network_key:
+            {{- range (.Values.networkKey | splitList ",") }}
+              - {{ . }}
+            {{- end }}
+          timezone: Europe/Athens
+          mqtt:
+            server: mqtt://mosquitto.home-automation.svc.cluster.local:1883
+            base_topic: {{ .Values.mqttTopic }} 
+            password: {{ .Values.mqttPassword }} 
+            client_id: {{ .Values.mqttClient }} 
+            user: hass
+          serial:
+            port: /dev/ttyUSB0
+            adapter: zstack
+        service:
+          type: ClusterIP
+        statefulset:
+          nodeSelector:
+            kubernetes.io/hostname: kouti
+          volumeMounts:
+            - name: ttyusb
+              mountPath: /dev/ttyUSB0
+          volumes:
+            - name: ttyusb
+              hostPath:
+                path: /dev/serial/by-id/usb-Silicon_Labs_slae.sh_cc2652rb_stick_-_slaesh_s_iot_stuff_00_12_4B_00_23_93_3E_19-if00-port0
+                type: ""
+          storage:
+            enabled: true
+            storageClassName: openebs-zfs-retain
+  - name: extras
+    chart: ./extras
+    namespace: home-automation
+    forceNamespace: home-automation
