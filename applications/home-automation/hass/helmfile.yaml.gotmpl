@@ -1,0 +1,22 @@
+repositories:
+  - name: hass
+    url: http://pajikos.github.io/home-assistant-helm-chart
+
+---
+releases:
+  - name: home-assistant
+    namespace: home-automation
+    forceNamespace: home-automation
+    chart: hass/home-assistant
+    values:
+      - fullnameOverride: home-assistant
+        nodeSelector:
+          kubernetes.io/hostname: clotho
+        persistence:
+          enabled: true
+          storageClass: openebs-zfs-retain
+          size: 1Gi
+  - name: extras
+    chart: ./extras
+    namespace: home-automation
+    forceNamespace: home-automation

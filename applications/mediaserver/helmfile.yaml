@@ -1,4 +1,4 @@
 helmfiles:
-  - path: transmission/helmfile.gotmpl
-  - path: jellyfin/helmfile.gotmpl
+  - path: transmission/helmfile.yaml.gotmpl
+  - path: jellyfin/helmfile.yaml.gotmpl
 #  - path: immich/helmfile.yaml

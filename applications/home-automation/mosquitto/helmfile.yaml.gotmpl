@@ -1,0 +1,42 @@
+repositories:
+  - name: k8sonlab
+    url: https://charts.ar80.eu
+
+---
+environments:
+  default:
+    values:
+      - mqttPasswordHash: {{ fetchSecretValue "ref+vault://kv/moires/home-automation#mqtt-password-hash" }}
+---
+
+releases:
+  - name: mosquitto
+    namespace: home-automation
+    forceNamespace: home-automation
+    chart: k8sonlab/mosquitto
+    values:
+      - fullnameOverride: mosquitto
+        nodeSelector:
+          kubernetes.io/hostname: kouti
+        persistence:
+          storageClass: openebs-zfs-retain
+          size: 10Mi
+        authentication:
+          passwordFilePath: /mosquitto/data/passwordfile
+          passwordEntries: {{ .Values.mqttPasswordHash }}
+        authorization:
+          acls: |-
+            user hass
+            topic readwrite #
+          aclfilePath: /mosquitto/data/aclfile
+        config: |
+          per_listener_settings false
+          persistence true
+          persistence_location /mosquitto/data/
+          log_dest stdout
+          allow_anonymous false
+          listener 1883
+          listener 9090
+          protocol websockets
+        service:
+          externalTrafficPolicy:
