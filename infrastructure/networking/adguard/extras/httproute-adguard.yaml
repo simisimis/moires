@@ -1,0 +1,26 @@
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  annotations:
+    argocd.argoproj.io/sync-wave: "1"
+  name: adguard-ui
+spec:
+  parentRefs:
+    - name: gateway-internal
+      kind: Gateway
+      namespace: gateway
+      sectionName: https
+      group: gateway.networking.k8s.io
+  hostnames:
+  - "adguard.narbutas.it"
+  rules:
+  - matches:
+    - path:
+        type: PathPrefix
+        value: /
+    backendRefs:
+    - name: adguard-adguard-home-http
+      group: ''
+      kind: Service
+      port: 80
+      weight: 1

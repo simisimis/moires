@@ -16,10 +16,7 @@ releases:
     chart: k8sonlab/mosquitto
     values:
       - fullnameOverride: mosquitto
-        nodeSelector:
-          kubernetes.io/hostname: kouti
         persistence:
-          storageClass: openebs-zfs-retain
           size: 10Mi
         authentication:
           passwordFilePath: /mosquitto/data/passwordfile

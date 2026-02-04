@@ -1,0 +1,13 @@
+---
+environments:
+  default:
+    values:
+      - credentials: {{ fetchSecretValue "ref+vault://kv/moires/cloudflare#tunnel-credentials" | b64enc | quote }}
+---
+releases:
+  - name: cloudflared-narbutas
+    chart: ./helm-chart
+    namespace: cloudflared
+    forceNamespace: cloudflared
+    values:
+      - credentials: {{ .Values.credentials }}

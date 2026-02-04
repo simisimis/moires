@@ -15,7 +15,7 @@ environments:
 releases:
   - name: argocd
     chart: argoproj/argo-cd
-    version: 8.2.0
+    version: 9.4.0
     values: #https://github.com/argoproj/argo-helm/blob/main/charts/argo-cd/values.yaml
       - server:
           resources:
@@ -75,12 +75,6 @@ releases:
           enabled: false
         notifications:
           enabled: false
-  - name: argocd-apps
-    chart: "git::https://git:{{ .Values.github.accessToken }}@github.com/MinaFoundation/helm-charts.git@raw?ref=main"
-    values:
-      - resources:
-          - {{ readFile "./httproute.yaml" | fromYaml | toYaml | nindent 12 }}
-          - {{ readFile "./argocd-apps.yaml" | fromYaml | toYaml | nindent 12 }}
   - name: vault
     chart: hashicorp/vault
     version: 0.31.0
@@ -91,3 +85,7 @@ releases:
             storageClass: openebs-zfs-retain
         ui:
           enabled: true
+  - name: argocd-resources
+    chart: ./extras
+    namespace: argocd
+    forceNamespace: argocd

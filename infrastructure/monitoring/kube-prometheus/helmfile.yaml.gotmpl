@@ -139,9 +139,7 @@ releases:
             requests:
               cpu: 50m
               memory: 64Mi
-  - name: monitoring-http-routes
-    chart: "git::https://git:{{ .Values.github.accessToken }}@github.com/MinaFoundation/helm-charts.git@raw?ref=main"
-    values:
-      - resources:
-          - {{ readFile "./http-route-prometheus.yaml" | fromYaml | toYaml | nindent 12 }}
-          - {{ readFile "./http-route-grafana.yaml" | fromYaml | toYaml | nindent 12 }}
+  - name: kube-prometheus-resources
+    chart: ./extras
+    namespace: monitoring
+    forceNamespace: monitoring
