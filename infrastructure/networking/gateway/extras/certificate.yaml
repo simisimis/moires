@@ -1,0 +1,17 @@
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: cert-narbutas
+  namespace: gateway
+spec:
+  dnsNames:
+    - "*.narbutas.it"
+    - narbutas.it
+  issuerRef:
+    group: cert-manager.io
+    kind: ClusterIssuer
+    name: letsencrypt-prod
+  secretName: cert-narbutas
+  usages:
+    - digital signature
+    - key encipherment

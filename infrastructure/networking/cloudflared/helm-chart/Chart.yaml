@@ -1,0 +1,7 @@
+apiVersion: v2
+name: cloudflare-tunnel
+description: A helm chart to deploy a cloudflare tunnel
+type: application
+version: 0.1.0
+appVersion: "0.1.0"
+

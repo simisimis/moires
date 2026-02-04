@@ -1,0 +1,26 @@
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  annotations:
+    argocd.argoproj.io/sync-wave: "1"
+  name: hubble-ui
+spec:
+  parentRefs:
+    - name: gateway-internal
+      kind: Gateway
+      namespace: gateway
+      sectionName: https
+      group: gateway.networking.k8s.io
+  hostnames:
+  - "hubble.narbutas.it"
+  rules:
+  - matches:
+    - path:
+        type: PathPrefix
+        value: /
+    backendRefs:
+    - name: hubble-ui
+      group: ''
+      kind: Service
+      port: 80
+      weight: 1

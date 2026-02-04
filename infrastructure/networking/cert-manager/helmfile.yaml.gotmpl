@@ -1,0 +1,55 @@
+repositories:
+  - name: cert-manager
+    url: https://charts.jetstack.io
+
+---
+environments:
+  default:
+    values:
+      - cloudflare:
+          apiToken: {{ fetchSecretValue "ref+vault://kv/moires/cloudflare#token" | quote }}
+          apiEmail: {{ fetchSecretValue "ref+vault://kv/moires/cloudflare#email" | quote }}
+
+---
+releases:
+  - name: cert-manager
+    namespace: cert-manager
+    forceNamespace: cert-manager
+    chart: cert-manager/cert-manager
+    version: 1.18.2
+    values:
+      - crds:
+          enabled: true
+        extraArgs:
+          - "--enable-gateway-api"
+          - "--dns01-recursive-nameservers-only"
+          - "--dns01-recursive-nameservers=8.8.8.8:53,1.1.1.1:53"
+        resources:
+          requests:
+            cpu: 10m
+            memory: 64Mi
+        webhook:
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+        cainjector:
+          resources:
+            requests:
+              cpu: 10m
+              memory: 64Mi
+        extraObjects:
+          - |-
+            apiVersion: v1
+            kind: Secret
+            metadata:
+              name: cloudflare-api-token
+              namespace: cert-manager
+            type: Opaque
+            data:
+              api-token: {{ .Values.cloudflare.apiToken | b64enc }}
+              email: {{ .Values.cloudflare.apiEmail |b64enc }}
+  - name: cert-manager-resources
+    chart: ./extras
+    namespace: cert-manager
+    forceNamespace: cert-manager
