@@ -1,0 +1,21 @@
+---
+releases:
+  - name: esphome
+    namespace: home-automation
+    forceNamespace: home-automation
+    chart: oci://ghcr.io/alexmorbo/helm-charts/esphome
+    version: 1.0.0
+    values:
+      - fullnameOverride: esphome
+        image:
+          tag: stable
+        persistence:
+          config:
+            size: 200Mi
+            storageClass: openebs-zfs-retain
+        env:
+          ESPHOME_DASHBOARD_USE_PING: "true"
+  - name: esphome-resources
+    chart: ./extras
+    namespace: home-automation
+    forceNamespace: home-automation
