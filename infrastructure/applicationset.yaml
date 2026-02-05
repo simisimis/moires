@@ -23,6 +23,9 @@ spec:
     spec:
       project: default
       ignoreDifferences:
+        - kind: StatefulSet
+          jsonPointers:
+            - /spec/volumeClaimTemplates
         - kind: Secret
           jsonPointers:
             - /data/ca.crt
