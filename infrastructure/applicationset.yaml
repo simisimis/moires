@@ -25,10 +25,8 @@ spec:
       ignoreDifferences:
         - group: apps
           kind: StatefulSet
-          jqPathExpressions:
-            - .spec.volumeClaimTemplates[]?.apiVersion
-            - .spec.volumeClaimTemplates[]?.kind
-            - .spec.volumeClaimTemplates[]?.status
+          jsonPointers:
+            - /spec/volumeClaimTemplates
         - kind: Secret
           jsonPointers:
             - /data/ca.crt
