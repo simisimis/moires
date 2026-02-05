@@ -2,3 +2,4 @@ helmfiles:
   - path: hass/helmfile.yaml.gotmpl
   - path: zigbee2mqtt/helmfile.yaml.gotmpl
   - path: mosquitto/helmfile.yaml.gotmpl
+  - path: esphome/helmfile.yaml.gotmpl
