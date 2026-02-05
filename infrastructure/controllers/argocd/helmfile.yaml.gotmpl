@@ -61,8 +61,6 @@ releases:
                 - name: VAULT_AUTH_METHOD
                   value: kubernetes
         configs:
-          secret:
-            argocdServerAdminPassword: {{ fetchSecretValue "ref+vault://kv/moires/argocd#admin-password" |quote }}
           params:
             server.insecure: true
           cm:
