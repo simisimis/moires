@@ -26,7 +26,8 @@ spec:
         - group: apps
           kind: StatefulSet
           jqPathExpressions:
-            - .spec.volumeClaimTemplates[]
+            - .spec.volumeClaimTemplates[]?.apiVersion
+            - .spec.volumeClaimTemplates[]?.kind
         - kind: Secret
           jsonPointers:
             - /data/ca.crt
