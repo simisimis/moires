@@ -7,7 +7,7 @@ spec:
     - name: gateway-internal
       kind: Gateway
       namespace: gateway
-      sectionName: https
+      sectionName: https-root
       group: gateway.networking.k8s.io
   hostnames:
   - "narbutas.it"
