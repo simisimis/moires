@@ -1,0 +1,17 @@
+releases:
+  - name: narbuto
+    namespace: narbuto
+    forceNamespace: narbuto
+    chart: git::https://github.com/simisimis/narbuto.git@infra/helm/narbuto?ref=main
+    values:
+      - image:
+          repository: docker.io/simisimis/narbuto
+          tag: 0.4.0
+        extraEnv:
+          - name: NARBUTO_THEMES
+            value: "abyss,retro,dim,aqua"
+
+  - name: narbuto-resources
+    chart: ./extras
+    namespace: narbuto
+    forceNamespace: narbuto
