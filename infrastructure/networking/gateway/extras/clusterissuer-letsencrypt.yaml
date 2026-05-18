@@ -60,7 +60,7 @@ spec:
       hostname: "*.narbuto.lt"
       tls:
         certificateRefs:
-          - name: cert-narbutas
+          - name: cert-narbuto
             group: ''
             kind: Secret
       allowedRoutes:
