@@ -44,6 +44,9 @@ spec:
           - name: cert-narbutas
             group: ''
             kind: Secret
+      allowedRoutes:
+        namespaces:
+          from: All
     - name: http-narbuto
       protocol: HTTP
       port: 80
@@ -60,9 +63,6 @@ spec:
           - name: cert-narbutas
             group: ''
             kind: Secret
-      allowedRoutes:
-        namespaces:
-          from: All
       allowedRoutes:
         namespaces:
           from: All
