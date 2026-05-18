@@ -47,22 +47,3 @@ spec:
       allowedRoutes:
         namespaces:
           from: All
-    - name: http-narbuto
-      protocol: HTTP
-      port: 80
-      hostname: "*.narbuto.lt"
-      allowedRoutes:
-        namespaces:
-          from: All
-    - name: https-narbuto
-      protocol: HTTPS
-      port: 443
-      hostname: "*.narbuto.lt"
-      tls:
-        certificateRefs:
-          - name: cert-narbuto
-            group: ''
-            kind: Secret
-      allowedRoutes:
-        namespaces:
-          from: All

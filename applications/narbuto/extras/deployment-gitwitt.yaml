@@ -1,0 +1,38 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    app: gitwitt
+  name: gitwitt
+  namespace: narbuto
+spec:
+  selector:
+    matchLabels:
+      app: gitwitt
+  template:
+    metadata:
+      labels:
+        app: gitwitt
+    spec:
+      containers:
+        - name: gitwitt
+          image: simisimis/gitwitt:0.2.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8080
+              protocol: TCP
+          livenessProbe:
+            httpGet:
+              path: /
+              port: http
+            initialDelaySeconds: 60
+            failureThreshold: 5
+            periodSeconds: 10
+          resources:
+            requests:
+              cpu: 100m
+              memory: 64Mi
+            limits:
+              memory: 512Mi
+      restartPolicy: Always
