@@ -6,7 +6,8 @@ repositories:
 environments:
   default:
     values:
-      - mqttPasswordHash: {{ fetchSecretValue "ref+vault://kv/moires/home-automation#mqtt-password-hash" }}
+      - mqttPasswordHash: |-
+          {{ fetchSecretValue "ref+vault://kv/moires/home-automation#mqtt-password-hash" |trim |nindent 10 }}
 ---
 
 releases:
@@ -20,11 +21,14 @@ releases:
           size: 10Mi
         authentication:
           passwordFilePath: /mosquitto/data/passwordfile
-          passwordEntries: {{ .Values.mqttPasswordHash }}
+          passwordEntries: |-
+            {{ .Values.mqttPasswordHash |trim |nindent 12 }}
         authorization:
           acls: |-
             user hass
             topic readwrite #
+            user smartevse
+            topic readwrite SmartEVSE/9096/#
           aclfilePath: /mosquitto/data/aclfile
         config: |
           per_listener_settings false
@@ -37,3 +41,7 @@ releases:
           protocol websockets
         service:
           externalTrafficPolicy:
+  - name: mosquitto-resources
+    chart: ./extras
+    namespace: home-automation
+    forceNamespace: home-automation
