@@ -1,0 +1,37 @@
+repositories:
+  - name: twenty20-helm-charts
+    url: https://twenty-20.github.io/helm-charts/
+
+releases:
+  - name: youtrack
+    namespace: utils
+    forceNamespace: utils
+    chart: twenty20-helm-charts/youtrack
+    version: 4.2.0
+    values:
+      - config:
+          name: youtrack-configmap
+          baseUrl: https://track.narbutas.it
+        service:
+          name: youtrack
+          port: 8080
+        ingress:
+          enabled: false
+        persistence:
+          data:
+            storageClassName: openebs-zfs-retain
+          logs:
+            storageClassName: openebs-zfs-retain
+          conf:
+            storageClassName: openebs-zfs-retain
+          backups:
+            backupType: volumeStorage
+            volumeStorage:
+              storageClassName: openebs-zfs-retain
+        nodeSelector:
+          kubernetes.io/hostname: clotho
+
+  - name: youtrack-resources
+    namespace: utils
+    forceNamespace: utils
+    chart: ./extras
