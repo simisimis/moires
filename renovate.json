@@ -1,0 +1,13 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended", ":disableDependencyDashboard"],
+  "timezone": "Europe/Athens",
+  "schedule": ["before 6am on monday"],
+  "labels": ["renovate"],
+  "helm-values": {
+    "fileMatch": ["(^|/)helm-chart/values\\.yaml$"]
+  },
+  "helmfile": {
+    "fileMatch": ["(^|/)helmfile\\.yaml(\\.gotmpl)?$"]
+  }
+}
