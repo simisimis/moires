@@ -1,4 +1,12 @@
 ---
+# extras/ also vendors the Gateway API CRDs (experimental channel) that Cilium
+# requires. Pinned to the version documented for the running Cilium release
+# (Documentation/network/servicemesh/gateway-api/installation.rst).
+# Current: Gateway API v1.6.3 for Cilium 1.20.x. To bump:
+#   V=v1.6.3; cd extras; rm gateway.networking.*.yaml
+#   for f in $(curl -s https://api.github.com/repos/kubernetes-sigs/gateway-api/contents/config/crd/experimental?ref=$V | jq -r '.[].name' | grep -v kustomization); do
+#     curl -sSo $f https://raw.githubusercontent.com/kubernetes-sigs/gateway-api/$V/config/crd/experimental/$f; done
+# After the CRDs sync, restart cilium-operator: it validates CRD versions only at startup.
 releases:
   - name: gateway-resources
     chart: ./extras
