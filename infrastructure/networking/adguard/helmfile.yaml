@@ -7,7 +7,7 @@ releases:
     namespace: adguard
     forceNamespace: adguard
     chart: rm3l/adguard-home
-    version: 0.20.1
+    version: 0.25.0
     values:
       - backup:
           aws:
