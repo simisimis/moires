@@ -73,7 +73,7 @@ releases:
                 revision: 22
                 datasource: Prometheus
         prometheus:
-          enabled: true
+          enabled: false
           service:
             type: ClusterIP
           prometheusSpec:
@@ -129,7 +129,17 @@ releases:
             requests:
               cpu: 20m
               memory: 32Mi
-
+        prometheus-node-exporter:
+          prometheus:
+            monitor:
+              additionalLabels:
+                otel-pilot: vm-ta-pilot
+        kube-state-metrics:
+          prometheus:
+            monitor:
+              enabled: true
+              additionalLabels:
+                otel-pilot: vm-ta-pilot
         kubeStateMetrics:
           enabled: true
           resources:
