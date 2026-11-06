@@ -1,0 +1,24 @@
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: victoriametrics
+  namespace: monitoring
+  labels:
+    metrics/scrape: "true"
+spec:
+  namespaceSelector:
+    matchNames:
+      - monitoring
+
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: victoria-metrics-single
+      app.kubernetes.io/instance: victoria-metrics
+      app.kubernetes.io/component: server
+
+  endpoints:
+    - port: http
+      path: /metrics
+      scheme: http
+      interval: 30s
+      scrapeTimeout: 10s

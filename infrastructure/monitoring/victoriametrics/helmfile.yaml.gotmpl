@@ -1,0 +1,44 @@
+repositories:
+  - name: vm
+    url: https://victoriametrics.github.io/helm-charts
+---
+releases:
+  - name: victoria-metrics
+    namespace: monitoring
+    forceNamespace: monitoring
+    chart: vm/victoria-metrics-single
+    version: "0.50.0"
+    values:
+      - server:
+          enabled: true
+          replicaCount: 1
+
+          persistentVolume:
+            enabled: true
+            storageClassName: openebs-zfs
+            size: 10Gi
+
+          service:
+            type: ClusterIP
+            clusterIP: ""
+            servicePort: 8428
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: "1"
+              memory: 1Gi
+          retentionPeriod: "30d"
+          ingress:
+            enabled: false
+          scrape:
+            enabled: false
+          serviceMonitor:
+            enabled: false
+  - name: victoria-metrics-resources
+    namespace: monitoring
+    forceNamespace: monitoring
+    chart: ./extras
+    needs:
+      - victoria-metrics

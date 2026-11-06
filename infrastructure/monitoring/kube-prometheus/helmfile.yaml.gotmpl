@@ -13,6 +13,7 @@ releases:
     namespace: monitoring
     forceNamespace: monitoring
     chart: prometheus-community/prometheus-operator-crds
+    version: "33.0.1"
   - name: kube-prometheus
     needs:
       - kube-prometheus-crds
@@ -22,23 +23,15 @@ releases:
     version: 92.16.1
     values:
       - nameOverride: kube-prometheus
+        defaultRules:
+          create: false
         prometheusOperator:
-          enabled: true
-          resources:
-            limits:
-              cpu: 250m
-              memory: 256Mi
-            requests:
-              cpu: 100m
-              memory: 128Mi
-          admissionWebhooks:
-            enabled: false
-          tls:
-            enabled: false
+          enabled: false
         grafana:
           enabled: true
+          testFramework:
+            enabled: false
           adminPassword: {{ fetchSecretValue "ref+vault://kv/moires/grafana#password" | quote }}
-          defaultDashboardsEnabled: true
           deploymentStrategy:
             type: Recreate
 
@@ -57,20 +50,29 @@ releases:
               cpu: 100m
               memory: 1Gi
 
+          plugins:
+            - victoriametrics-metrics-datasource
+
+          defaultDashboardsEnabled: false
+
+          sidecar:
+            datasources:
+              enabled: true
+              defaultDatasourceEnabled: false
+              alertmanager:
+                enabled: false
+
           additionalDataSources:
-          - name: Prometheus
-            type: prometheus
-            url: http://prometheus-operated.monitoring.svc.cluster.local:9090
-          dashboards:
-            default:
-              prometheus-stats:
-                gnetId: 2
-                revision: 2
-                datasource: Prometheus
-              node-exporter:
-                gnetId: 1860
-                revision: 22
-                datasource: Prometheus
+            - name: victoriametrics-metrics-datasource
+              uid: eg37pt7v6acjkc
+              type: victoriametrics-metrics-datasource
+              orgId: 1
+              access: proxy
+              url: http://victoria-metrics-victoria-metrics-single-server.monitoring.svc:8428
+              isDefault: true
+              editable: false
+              jsonData:
+                pdcInjected: false
         kubelet:
           enabled: false
         kubeApiServer:
@@ -89,46 +91,8 @@ releases:
           enabled: false
         prometheus:
           enabled: false
-          service:
-            type: ClusterIP
-          prometheusSpec:
-            retention: 7d
-            scrapeInterval: 30s
-            scrapeTimeout: 10s
-            evaluationInterval: 30s
-            resources:
-              limits:
-                cpu: 500m
-                memory: 1Gi
-              requests:
-                cpu: 200m
-                memory: 512Mi
-            storageSpec:
-              volumeClaimTemplate:
-                spec:
-                  storageClassName: openebs-zfs
-                  accessModes: [ "ReadWriteOnce" ]
-                  resources:
-                    requests:
-                      storage: 10Gi
         alertmanager:
           enabled: false
-          alertmanagerSpec:
-            resources:
-              limits:
-                cpu: 100m
-                memory: 128Mi
-              requests:
-                cpu: 50m
-                memory: 64Mi
-            storage:
-              volumeClaimTemplate:
-                spec:
-                  storageClassName: openebs-zfs
-                  accessModes: [ "ReadWriteOnce" ]
-                  resources:
-                    requests:
-                      storage: 512Mi
         nodeExporter:
           enabled: true
           extraArgs:
@@ -148,13 +112,13 @@ releases:
           prometheus:
             monitor:
               additionalLabels:
-                otel-pilot: vm-ta-pilot
+                metrics/scrape: "true"
         kube-state-metrics:
           prometheus:
             monitor:
               enabled: true
               additionalLabels:
-                otel-pilot: vm-ta-pilot
+                metrics/scrape: "true"
         kubeStateMetrics:
           enabled: true
           resources:

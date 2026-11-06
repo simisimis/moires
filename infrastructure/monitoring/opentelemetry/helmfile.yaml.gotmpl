@@ -1,0 +1,31 @@
+repositories:
+  - name: open-telemetry
+    url: https://open-telemetry.github.io/opentelemetry-helm-charts
+
+---
+releases:
+  - name: opentelemetry-operator
+    namespace: monitoring
+    createNamespace: true
+    chart: open-telemetry/opentelemetry-operator
+    version: "0.128.0"
+    wait: true
+    timeout: 600
+    values:
+      - admissionWebhooks:
+          create: true
+          failurePolicy: Fail
+          pods:
+            failurePolicy: Ignore
+          certManager:
+            enabled: true
+            issuerRef: {}
+          autoGenerateCert:
+            enabled: false
+  - name: opentelemetry-resources
+    namespace: monitoring
+    forceNamespace: monitoring
+    chart: ./extras
+    needs:
+      - opentelemetry-operator
+
