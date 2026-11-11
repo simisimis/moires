@@ -1,0 +1,5 @@
+apiVersion: v2
+name: matrix-alertmanager
+description: Matrix receiver for Alertmanager
+type: application
+version: 0.1.0

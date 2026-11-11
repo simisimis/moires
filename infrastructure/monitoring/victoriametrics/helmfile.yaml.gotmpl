@@ -36,9 +36,108 @@ releases:
             enabled: false
           serviceMonitor:
             enabled: false
+          extraArgs:
+            "vmalert.proxyURL": "http://vmalert.monitoring.svc:8880"
   - name: victoria-metrics-resources
     namespace: monitoring
     forceNamespace: monitoring
     chart: ./extras
     needs:
       - victoria-metrics
+  - name: vmalert
+    namespace: monitoring
+    forceNamespace: monitoring
+    chart: vm/victoria-metrics-alert
+    version: "0.52.1"
+    needs:
+      - victoria-metrics
+    values:
+      - server:
+          name: vmalert
+          fullnameOverride: vmalert
+
+          datasource:
+            url: http://victoria-metrics-victoria-metrics-single-server.monitoring.svc:8428
+
+          extraArgs:
+            evaluationInterval: 30s
+            "external.url": "https://vm.narbutas.it"
+
+          config:
+            alerts:
+              groups:
+                - name: kubernetes-containers
+                  rules:
+                    - alert: ContainerRestartObserved
+                      expr: |
+                        max by (namespace, pod, container, uid) (
+                          increase_prometheus(
+                            kube_pod_container_status_restarts_total[10m]
+                          )
+                        ) > 0
+                      labels:
+                        severity: warning
+                      annotations:
+                        summary: 'Container restart observed: {{`{{ $labels.namespace }}/{{ $labels.pod }} ({{ $labels.container }})`}}'
+                        description: 'Pod: {{`{{ $labels.pod }}`}} restarted within the last 10 minutes. UID: {{`{{ $labels.uid }}`}}.'
+
+        alertmanager:
+          enabled: true
+          fullnameOverride: alertmanager
+
+          persistentVolume:
+            enabled: true
+            storageClassName: openebs-zfs
+            size: 1Gi
+
+          extraVolumes:
+            - name: matrix-webhook-secret
+              secret:
+                secretName: matrix-alertmanager
+                defaultMode: 292
+                items:
+                  - key: APP_ALERTMANAGER_SECRET
+                    path: webhook_secret
+
+          extraVolumeMounts:
+            - name: matrix-webhook-secret
+              mountPath: /etc/alertmanager/matrix
+              readOnly: true
+
+          config:
+            route:
+              receiver: matrix
+              group_by: ["..."]
+              group_wait: 10s
+              group_interval: 2m
+              repeat_interval: 4h
+              routes: []
+
+            receivers:
+              - name: matrix
+                webhook_configs:
+                  - url: http://matrix-alertmanager.monitoring.svc:3000/alerts
+                    send_resolved: true
+                    timeout: 1m
+                    http_config:
+                      basic_auth:
+                        username: alertmanager
+                        password_file: /etc/alertmanager/matrix/webhook_secret
+
+        serviceMonitor:
+          enabled: false
+
+  - name: matrix-alertmanager
+    namespace: monitoring
+    forceNamespace: monitoring
+    chart: ./matrix-alertmanager
+    values:
+      - image: "jaywink/matrix-alertmanager:v0.10.0@sha256:784a94f2687c836585614300190a9171172b8862bf6085c9754ee5eb97de3515"
+        receiverName: matrix
+        matrix:
+          homeserverUrl: https://matrix-client.matrix.org
+          userId: {{ fetchSecretValue "ref+vault://kv/moires/matrix-alertmanager#user_id" | quote }}
+          roomId: "!qNQxsVXIqfRhSO9lC-JTv54nYoeDdS4mwksTzHF2Kn8"
+        credentials:
+          accessToken: {{ fetchSecretValue "ref+vault://kv/moires/matrix-alertmanager#access_token" | quote }}
+          webhookSecret: {{ fetchSecretValue "ref+vault://kv/moires/matrix-alertmanager#webhook_secret" | quote }}
