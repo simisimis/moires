@@ -1,23 +1,23 @@
 apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute
 metadata:
-  name: narbuto
+  name: gitwitt
 spec:
   parentRefs:
     - name: gateway-internal
       kind: Gateway
       namespace: gateway
-      sectionName: https-root
+      sectionName: https
       group: gateway.networking.k8s.io
   hostnames:
-  - "narbutas.it"
+  - "gitwitt.{{ fetchSecretValue "ref+vault://kv/moires/cluster#domain" }}"
   rules:
   - matches:
     - path:
         type: PathPrefix
         value: /
     backendRefs:
-    - name: narbuto
+    - name: gitwitt
       group: ''
       kind: Service
       port: 8080

@@ -5,9 +5,11 @@ environments:
       - credentials: {{ fetchSecretValue "ref+vault://kv/moires/cloudflare#tunnel-credentials" | b64enc | quote }}
 ---
 releases:
-  - name: cloudflared-narbutas
+  - name: cloudflared
     chart: ./helm-chart
     namespace: cloudflared
     forceNamespace: cloudflared
     values:
       - credentials: {{ .Values.credentials }}
+        domain: {{ fetchSecretValue "ref+vault://kv/moires/cluster#domain" | quote }}
+        tunnelName: {{ fetchSecretValue "ref+vault://kv/moires/cloudflare#tunnel-name" | quote }}

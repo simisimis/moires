@@ -11,7 +11,7 @@ releases:
     values:
       - config:
           name: youtrack-configmap
-          baseUrl: https://track.narbutas.it
+          baseUrl: https://track.{{ fetchSecretValue "ref+vault://kv/moires/cluster#domain" }}
         service:
           name: youtrack
           port: 8080

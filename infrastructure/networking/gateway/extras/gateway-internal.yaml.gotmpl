@@ -12,24 +12,24 @@ spec:
     - name: http
       protocol: HTTP
       port: 80
-      hostname: "*.narbutas.it"
+      hostname: "*.{{ fetchSecretValue "ref+vault://kv/moires/cluster#domain" }}"
       allowedRoutes:
         namespaces:
           from: All
     - name: http-root
       protocol: HTTP
       port: 80
-      hostname: "narbutas.it"
+      hostname: "{{ fetchSecretValue "ref+vault://kv/moires/cluster#domain" }}"
       allowedRoutes:
         namespaces:
           from: All
     - name: https
       protocol: HTTPS
       port: 443
-      hostname: "*.narbutas.it"
+      hostname: "*.{{ fetchSecretValue "ref+vault://kv/moires/cluster#domain" }}"
       tls:
         certificateRefs:
-          - name: cert-narbutas
+          - name: cert-primary
             group: ''
             kind: Secret
       allowedRoutes:
@@ -38,10 +38,10 @@ spec:
     - name: https-root
       protocol: HTTPS
       port: 443
-      hostname: "narbutas.it"
+      hostname: "{{ fetchSecretValue "ref+vault://kv/moires/cluster#domain" }}"
       tls:
         certificateRefs:
-          - name: cert-narbutas
+          - name: cert-primary
             group: ''
             kind: Secret
       allowedRoutes:

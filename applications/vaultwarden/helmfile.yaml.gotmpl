@@ -34,7 +34,7 @@ releases:
                   sectionName: https
                   group: gateway.networking.k8s.io
               hostnames:
-              - "vault.narbutas.it"
+              - "vault.{{ fetchSecretValue "ref+vault://kv/moires/cluster#domain" }}"
               rules:
               - matches:
                 - path:

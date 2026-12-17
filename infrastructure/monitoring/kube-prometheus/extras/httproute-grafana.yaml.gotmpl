@@ -11,7 +11,7 @@ spec:
     namespace: gateway
     sectionName: https
   hostnames:
-  - "grafana.narbutas.it"
+  - "grafana.{{ fetchSecretValue "ref+vault://kv/moires/cluster#domain" }}"
   rules:
   - matches:
     - path:

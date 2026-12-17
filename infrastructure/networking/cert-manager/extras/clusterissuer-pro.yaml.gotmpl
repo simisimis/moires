@@ -1,15 +1,15 @@
 apiVersion: cert-manager.io/v1
 kind: ClusterIssuer
 metadata:
-  name: letsencrypt-staging
+  name: letsencrypt-prod
   annotations:
     argocd.argoproj.io/sync-wave: "1"
 spec:
   acme:
-    server: https://acme-staging-v02.api.letsencrypt.org/directory
-    email: simonas@narbuto.lt
+    server: https://acme-v02.api.letsencrypt.org/directory
+    email: {{ fetchSecretValue "ref+vault://kv/moires/cluster#email" | quote }}
     privateKeySecretRef:
-      name: letsencrypt-staging
+      name: letsencrypt-prod
     solvers:
       - dns01:
           cloudflare:

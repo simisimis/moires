@@ -26,7 +26,7 @@ releases:
               - "https://1.1.1.1/dns-query"
               - "https://1.0.0.1/dns-query"
             # rewrites:
-            #   - domain: hubble.narbutas.it
+            #   - domain: hubble.example.com
             #     answer: 192.168.1.221
   - name: adguard-resources
     chart: ./extras

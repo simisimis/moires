@@ -3,7 +3,7 @@ kind: HTTPRoute
 metadata:
   annotations:
     argocd.argoproj.io/sync-wave: "1"
-  name: hubble-ui
+  name: adguard-ui
 spec:
   parentRefs:
     - name: gateway-internal
@@ -12,14 +12,14 @@ spec:
       sectionName: https
       group: gateway.networking.k8s.io
   hostnames:
-  - "hubble.narbutas.it"
+  - "adguard.{{ fetchSecretValue "ref+vault://kv/moires/cluster#domain" }}"
   rules:
   - matches:
     - path:
         type: PathPrefix
         value: /
     backendRefs:
-    - name: hubble-ui
+    - name: adguard-adguard-home-http
       group: ''
       kind: Service
       port: 80

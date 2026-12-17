@@ -1,17 +1,17 @@
 apiVersion: cert-manager.io/v1
 kind: Certificate
 metadata:
-  name: cert-narbutas
+  name: cert-primary
   namespace: gateway
 spec:
   dnsNames:
-    - "*.narbutas.it"
-    - narbutas.it
+    - "*.{{ fetchSecretValue "ref+vault://kv/moires/cluster#domain" }}"
+    - "{{ fetchSecretValue "ref+vault://kv/moires/cluster#domain" }}"
   issuerRef:
     group: cert-manager.io
     kind: ClusterIssuer
     name: letsencrypt-prod
-  secretName: cert-narbutas
+  secretName: cert-primary
   usages:
     - digital signature
     - key encipherment

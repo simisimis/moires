@@ -61,7 +61,7 @@ releases:
 
           extraArgs:
             evaluationInterval: 30s
-            "external.url": "https://vm.narbutas.it"
+            "external.url": "https://vm.{{ fetchSecretValue "ref+vault://kv/moires/cluster#domain" }}"
 
           config:
             alerts:
@@ -137,7 +137,7 @@ releases:
         matrix:
           homeserverUrl: https://matrix-client.matrix.org
           userId: {{ fetchSecretValue "ref+vault://kv/moires/matrix-alertmanager#user_id" | quote }}
-          roomId: "!qNQxsVXIqfRhSO9lC-JTv54nYoeDdS4mwksTzHF2Kn8"
+          roomId: {{ fetchSecretValue "ref+vault://kv/moires/matrix#alert-room-id" | quote }}
         credentials:
           accessToken: {{ fetchSecretValue "ref+vault://kv/moires/matrix-alertmanager#access_token" | quote }}
           webhookSecret: {{ fetchSecretValue "ref+vault://kv/moires/matrix-alertmanager#webhook_secret" | quote }}

@@ -65,7 +65,7 @@ releases:
             server.insecure: true
             controller.diff.server.side: true
           cm:
-            url: "https://argocd.narbutas.it"
+            url: "https://argocd.{{ fetchSecretValue "ref+vault://kv/moires/cluster#domain" }}"
           credentialTemplates:
             https-creds:
               url: https://github.com/simisimis

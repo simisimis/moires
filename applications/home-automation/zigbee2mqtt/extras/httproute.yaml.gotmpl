@@ -1,9 +1,7 @@
 apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute
 metadata:
-  annotations:
-    argocd.argoproj.io/sync-wave: "1"
-  name: adguard-ui
+  name: zigbee2mqtt
 spec:
   parentRefs:
     - name: gateway-internal
@@ -12,15 +10,15 @@ spec:
       sectionName: https
       group: gateway.networking.k8s.io
   hostnames:
-  - "adguard.narbutas.it"
+  - "z2m.{{ fetchSecretValue "ref+vault://kv/moires/cluster#domain" }}"
   rules:
   - matches:
     - path:
         type: PathPrefix
         value: /
     backendRefs:
-    - name: adguard-adguard-home-http
+    - name: zigbee2mqtt
       group: ''
       kind: Service
-      port: 80
+      port: 8080
       weight: 1
