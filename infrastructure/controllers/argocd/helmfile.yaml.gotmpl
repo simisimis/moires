@@ -28,6 +28,10 @@ releases:
               cpu: 500m
               memory: 2Gi
         repoServer:
+          # helmfile-plugin authenticates to vault with the SA token (chart >=10.20 defaults to false)
+          automountServiceAccountToken: true
+          serviceAccount:
+            automountServiceAccountToken: true
           resources:
             requests:
               cpu: 500m
