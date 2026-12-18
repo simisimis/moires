@@ -1,0 +1,28 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: hello-athens
+  labels:
+    app: hello-athens
+data:
+  index.html: |
+    <!doctype html>
+    <html lang="en">
+      <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>Hello Kubernetes Athens</title>
+        <style>
+          body { margin: 0; height: 100vh; display: grid; place-items: center;
+                 background: #0d1b2a; color: #e0e1dd; font-family: system-ui, sans-serif; }
+          h1 { font-size: 8vw; margin: 0; text-align: center; }
+          p { text-align: center; opacity: .7; font-size: 2vw; }
+        </style>
+      </head>
+      <body>
+        <div>
+          <h1>Hello Kubernetes Athens!</h1>
+          <p>served from the Moires homelab</p>
+        </div>
+      </body>
+    </html>

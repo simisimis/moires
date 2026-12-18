@@ -1,0 +1,24 @@
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: hello-athens
+spec:
+  parentRefs:
+    - name: gateway-internal
+      kind: Gateway
+      namespace: gateway
+      sectionName: https
+      group: gateway.networking.k8s.io
+  hostnames:
+  - "hello.{{ fetchSecretValue "ref+vault://kv/moires/cluster#domain" }}"
+  rules:
+  - matches:
+    - path:
+        type: PathPrefix
+        value: /
+    backendRefs:
+    - name: hello-athens
+      group: ''
+      kind: Service
+      port: 8080
+      weight: 1
